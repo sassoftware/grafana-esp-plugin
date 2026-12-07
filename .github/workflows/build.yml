@@ -18,6 +18,8 @@ jobs:
     steps:
     - name: Set up yarn
       uses: DerYeger/yarn-setup-action@master
+      with:
+        node-version: 22
     
     - name: Get current version
       id: current_version
