@@ -217,3 +217,38 @@ To build and deploy a privately signed version of the plug-in, do the following 
     ```
     kubectl -n <namespace> scale deployment grafana --replicas=1
     ```
+
+## Lightweight edge deployment
+If you use a non-Kubernetes deployment, you can also use the SAS Event Stream Processing Data Source Plug-in for Grafana when you run an x86 version of the Grafana Docker image.
+
+1. Download the latest [release](https://github.com/sassoftware/grafana-esp-plugin/releases) of the plugin. Unzip the folder, and open the folder.
+2. Start Grafana with a named volume for its data:
+    ```sh
+    docker run -d --name grafana-esp-edge -p 3000:3000 \
+    -v grafana-storage:/var/lib/grafana \
+    -e "GF_USERS_DEFAULT_THEME=light" \
+    -e "GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=sasesp-plugin" \
+    grafana/grafana:13.2.0
+    ```
+3. From the extracted plugin folder, where `gpx_sas-esp-plugin_linux_amd64` is located, copy the plugin into the container and install it in the volume:
+    ```sh
+    docker exec -u root grafana-esp-edge sh -c 'rm -rf /tmp/sasesp-plugin-install && mkdir -p /tmp/sasesp-plugin-install' && \
+    docker cp ./. grafana-esp-edge:/tmp/sasesp-plugin-install/ && \
+    docker exec -u root grafana-esp-edge sh -c '
+      test -f /tmp/sasesp-plugin-install/gpx_sas-esp-plugin_linux_amd64 || {
+        echo "Plugin executable not found in the extracted folder." >&2
+        exit 1
+      }
+      rm -rf /var/lib/grafana/plugins/sasesp-plugin &&
+      mkdir -p /var/lib/grafana/plugins/sasesp-plugin &&
+      cp -a /tmp/sasesp-plugin-install/. /var/lib/grafana/plugins/sasesp-plugin/ &&
+      chmod 755 /var/lib/grafana/plugins/sasesp-plugin/gpx_sas-esp-plugin_linux_amd64 &&
+      chown -R 472:0 /var/lib/grafana/plugins/sasesp-plugin &&
+      rm -rf /tmp/sasesp-plugin-install
+    ' && \
+    docker restart grafana-esp-edge
+    ```
+
+   To upgrade the plugin, repeat this step from the new release folder. It replaces the existing plugin directory in the volume.
+
+4. Add a new data source and select **Direct ESP Server URL** as the host type. Enter the ESP server URL reachable from the Grafana container, without a trailing slash. For example, if ESP is running on the Docker host on port 31415, the URL might be `http://host.docker.internal:31415/eventStreamProcessing/v2`. Replace the host, port, and protocol as needed for your deployment. Ensure that the ESP server is listening on an interface reachable from the container.
