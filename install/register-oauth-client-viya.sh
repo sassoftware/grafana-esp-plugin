@@ -72,7 +72,12 @@ function register_oauth_client () {
     _redirecturl="https://${GRAFANA_DOMAIN}/grafana/login/generic_oauth"
 
     _body='{
-        "scope": ["*"],
+        "scope": [
+            "*",
+            "sas-event-stream-processing-studio-app.user_impersonation",
+            "sas-event-stream-manager-app.user_impersonation",
+            "sas-esp-server-project.user_impersonation"
+        ],
         "client_id": "'"${OAUTH_CLIENT_ID}"'",
         "client_secret": "'"${OAUTH_CLIENT_SECRET}"'",
         "authorized_grant_types": ["authorization_code"],

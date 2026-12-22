@@ -147,7 +147,7 @@ if [ "${OAUTH_TYPE}" == "viya" ]; then
   TEMPLATE_TOKEN_URL="https://${ESP_DOMAIN}/SASLogon/oauth/token"
   TEMPLATE_API_URL="https://${ESP_DOMAIN}/SASLogon/userinfo"
   TEMPLATE_SIGNOUT_REDIRECT_URL="https://${ESP_DOMAIN}/SASLogon/logout.do"
-  TEMPLATE_OAUTH_SCOPES="* openid profile email"
+  TEMPLATE_OAUTH_SCOPES="* openid profile email sas-event-stream-processing-studio-app.user_impersonation sas-event-stream-manager-app.user_impersonation sas-esp-server-project.user_impersonation"
 
 elif [ "${OAUTH_TYPE}" == "keycloak" ]; then
 
